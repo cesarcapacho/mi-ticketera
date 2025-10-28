@@ -1,0 +1,17 @@
+{
+  "name": "Mi Ticketera",
+  "short_name": "Ticketera",
+  "description": "Tu entrada digital para conciertos.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f58a6",
+  "theme_color": "#0f58a6",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

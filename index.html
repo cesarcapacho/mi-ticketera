@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <link rel="apple-touch-icon" href="icon-512.png">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+  <title>Entrada - Ticketera (Replica)</title>
+  <style>
+    /* Reset simple */
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: "Arial", "Helvetica Neue", Helvetica, sans-serif;
+      background: #0f58a6; /* pantalla azul similar */
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      padding:20px;
+    }
+
+    /* Container que simula pantalla móvil con notch */
+    .phone {
+      width: 420px;           /* tamaño de referencia (ajusta si quieres más pequeño) */
+      max-width: 100%;
+      border-radius:28px;
+      background: linear-gradient(180deg,#0f62b7,#0b4f95);
+      padding:18px;
+      position:relative;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      overflow:hidden;
+    }
+
+    /* Header (Entrada 1 de 2) */
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      color:#fff;
+      font-weight:700;
+      margin-bottom:10px;
+      justify-content:center;
+    }
+    .dots {display:flex;gap:6px;align-items:center;opacity:0.95}
+    .dot{width:8px;height:8px;background:#fff;border-radius:50%}
+    .title-small{font-size:18px;opacity:0.98}
+
+    /* Card ticket */
+    .ticket {
+      background: #fff;
+      border-radius:16px;
+      padding:18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      color:#222;
+    }
+
+    /* Top faded notice */
+    .notice{
+      background: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.02));
+      border-radius:10px;
+      padding:12px;
+      text-align:center;
+      font-weight:700;
+      color:#666;
+      font-size:13px;
+      margin-bottom:12px;
+    }
+
+    /* Logo + tour */
+    .logo{
+      text-align:center;
+      padding:6px 0 10px 0;
+    }
+    .logo h1{
+      font-family: "Brush Script MT", "Segoe Script", cursive;
+      font-size:34px;
+      margin-bottom:4px;
+      letter-spacing:1px;
+    }
+    .logo .world{
+      font-weight:700;
+      font-size:22px;
+      transform: scaleX(1.15);
+      margin-bottom:8px;
+      color:#333;
+    }
+
+    /* Event title block */
+    .event-title{
+      text-align:center;
+      font-weight:800;
+      color:#222;
+      font-size:18px;
+      margin-bottom:8px;
+    }
+    .meta{
+      text-align:center;
+      color:#666;
+      font-size:14px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      align-items:center;
+      margin-bottom:10px;
+    }
+    .meta .item{display:flex;flex-direction:column;align-items:center}
+    .meta .item span:first-child{font-size:12px;color:#9aa0a6}
+    .meta .item span:last-child{font-weight:700;color:#333;font-size:14px}
+
+    hr.separator{
+      border: none;
+      border-top: 1px solid #eee;
+      margin:12px 0;
+    }
+
+    /* Localidad big */
+    .localidad {
+      text-align:center;
+      font-weight:800;
+      font-size:16px;
+      color:#1b1b1b;
+      margin-bottom:12px;
+    }
+
+    /* grid with small tiles */
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .tile{
+      background:#f6f8fb;
+      border-radius:8px;
+      padding:10px;
+      text-align:center;
+      font-size:13px;
+      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.02);
+    }
+    .tile .label { font-size:12px;color:#3a6aa1;font-weight:700;margin-bottom:6px }
+    .tile .value { font-size:20px;font-weight:800;color:#222 }
+
+    /* bigger row for silla and apertura */
+    .row {
+      display:flex;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .bigtile{
+      flex:1;
+      background:#f6f8fb;
+      border-radius:8px;
+      padding:12px;
+      text-align:center;
+    }
+    .bigtile .label{color:#3a6aa1;font-weight:700;margin-bottom:6px}
+    .bigtile .value{font-weight:800;font-size:20px}
+
+    /* bottom small tiles */
+    .bottom-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:8px;
+      margin-top:8px;
+    }
+    .small{
+      background:#f6f8fb;
+      border-radius:8px;
+      padding:10px;
+      text-align:center;
+    }
+    .small .lbl{font-size:12px;color:#6a7f9f;margin-bottom:6px}
+    .small .val{font-weight:800;font-size:16px;color:#222}
+
+    /* floating action button (three dots) */
+    .fab {
+      position:absolute;
+      right:22px;
+      bottom:22px;
+      width:54px;height:54px;border-radius:50%;
+      background:linear-gradient(180deg,#2f88e6,#2265c3);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:800;
+      box-shadow: 0 10px 20px rgba(34,101,195,0.25);
+    }
+
+    /* QR area on the right side of top card (we'll make it look like ticket lower area) */
+    .qr-row {
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-top:8px;
+    }
+
+    /* QR wrapper */
+    .qr {
+      width:120px;
+      height:120px;
+      background:#fff;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border: 6px solid #f0f3f7;
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* Simulated animated QR (SVG pattern) */
+    .qrcode {
+      width:86px;height:86px;
+      display:block;
+      transform-origin:center;
+      transition: transform .25s ease;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,0.12));
+    }
+
+    /* animation: slight floating + pulsing border */
+    @keyframes floaty {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    .qr { animation: floaty 3.2s ease-in-out infinite; }
+
+    @keyframes pulseBorder {
+      0% { box-shadow: 0 0 0 0 rgba(47,136,230,0.15); }
+      70% { box-shadow: 0 0 0 16px rgba(47,136,230,0); }
+      100% { box-shadow: 0 0 0 0 rgba(47,136,230,0); }
+    }
+    .qr::after{
+      content:'';
+      position:absolute;
+      inset:0;
+      border-radius:10px;
+      pointer-events:none;
+      animation: pulseBorder 2.8s infinite;
+    }
+
+    /* small footer note */
+    .footnote{
+      margin-top:10px;
+      font-size:12px;color:#7a8799;text-align:center;
+    }
+
+    /* Responsive: reduce size for smaller viewports */
+    @media (max-width:420px){
+      .phone{ padding:12px }
+      .qrcode{ width:70px;height:70px }
+      .qr{ width:96px;height:96px;border-width:5px }
+    }
+  </style>
+  <link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0f58a6">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(() => console.log('Service Worker registrado ✅'))
+      .catch(err => console.log('Error registrando SW:', err));
+  }
+</script>
+
+</head>
+<body>
+  <div class="phone" role="main" aria-label="Pantalla principal ticket">
+    <div class="topbar">
+      <div class="title-small">Entrada 1 de 2</div>
+      <div class="dots" aria-hidden="true">
+        <div class="dot"></div><div class="dot" style="opacity:0.6"></div>
+      </div>
+    </div>
+
+    <div class="ticket" id="ticket">
+      <div class="notice">ENTRADA DISPONIBLE PRÓXIMAMENTE<br><span style="font-weight:500;font-size:12px;color:#8a99ad">Tu entrada se activará antes del evento.</span></div>
+
+      <div class="logo" aria-hidden="true">
+        <h1>Cosa Nuestra</h1>
+        <div class="world">WORLD TOUR</div>
+      </div>
+
+      <div class="event-title">RAUW ALEJANDRO - BOGOTÁ<br>FECHA 3</div>
+
+      <div class="meta">
+        <div class="item"><span>📍</span><span>Movistar Arena</span></div>
+        <div class="item"><span>📅</span><span>28 OCT 25</span></div>
+        <div class="item"><span>⏰</span><span>Hora 20:00</span></div>
+      </div>
+
+      <hr class="separator">
+
+      <div class="localidad">Localidad<br><strong>PISO 3 - TERCER PISO 302 - 318</strong></div>
+
+      <div class="grid" aria-hidden="false">
+        <div class="tile"><div class="label">Puerta</div><div class="value">6</div></div>
+        <div class="tile"><div class="label">Túnel</div><div class="value">2</div></div>
+        <div class="tile"><div class="label">Sector</div><div class="value">302</div></div>
+        <div class="tile"><div class="label">Fila</div><div class="value">F</div></div>
+      </div>
+
+      <div class="row">
+        <div class="bigtile">
+          <div class="label">Silla</div>
+          <div class="value">27</div>
+        </div>
+        <div class="bigtile">
+          <div class="label">Apertura de Puertas</div>
+          <div class="value">06:00 PM</div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="small">
+          <div class="lbl">Expediente</div>
+          <div class="val">23928272</div>
+        </div>
+        <div class="small">
+          <div class="lbl">Tarifa</div>
+          <div class="val">PRECIO FULL</div>
+        </div>
+      </div>
+
+      <!-- QR row -->
+      <div style="display:flex;justify-content:center;margin-top:12px;">
+        <div class="qr-row">
+          <div class="qr" title="QR animado - desliza para mover">
+            <!-- Inline animated "QR-like" SVG (visual only) -->
+            <svg class="qrcode" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="200" height="200" fill="#fff"/>
+              <!-- pattern of squares to emulate QR -->
+              <g fill="#111">
+                <!-- corner squares -->
+                <rect x="12" y="12" width="46" height="46"></rect>
+                <rect x="142" y="12" width="46" height="46"></rect>
+                <rect x="12" y="142" width="46" height="46"></rect>
+
+                <!-- inner holes -->
+                <rect x="22" y="22" width="26" height="26" fill="#fff"></rect>
+                <rect x="152" y="22" width="26" height="26" fill="#fff"></rect>
+                <rect x="22" y="152" width="26" height="26" fill="#fff"></rect>
+
+                <!-- random-looking QR blocks -->
+                <rect x="76" y="20" width="12" height="36"></rect>
+                <rect x="100" y="40" width="18" height="12"></rect>
+                <rect x="80" y="80" width="16" height="16"></rect>
+                <rect x="112" y="78" width="12" height="12"></rect>
+                <rect x="140" y="102" width="10" height="16"></rect>
+                <rect x="48" y="120" width="22" height="10"></rect>
+                <rect x="82" y="132" width="14" height="14"></rect>
+                <rect x="120" y="132" width="10" height="10"></rect>
+                <rect x="152" y="120" width="12" height="12"></rect>
+                <rect x="40" y="56" width="10" height="10"></rect>
+                <rect x="56" y="72" width="8" height="8"></rect>
+                <rect x="132" y="56" width="8" height="8"></rect>
+                <rect x="98" y="100" width="8" height="8"></rect>
+              </g>
+
+              <!-- animated small squares that will move -->
+              <g id="moving-squares" fill="#2f88e6">
+                <rect id="mv1" x="86" y="24" width="6" height="6" rx="1"></rect>
+                <rect id="mv2" x="120" y="88" width="6" height="6" rx="1"></rect>
+                <rect id="mv3" x="54" y="126" width="6" height="6" rx="1"></rect>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="footnote">Presenta esta entrada en tu teléfono al ingresar. No compartir.</div>
+    </div>
+
+    <div class="fab" aria-hidden="true">⋮</div>
+  </div>
+
+  <script>
+    // Pequeña animación JS para "mover" los cuadrados dentro del SVG QR y dar sensación de vida.
+    (function(){
+      const ease = t => (--t)*t*t+1; // easing
+      const sqs = [
+        {el:document.getElementById('mv1'), x:86, y:24},
+        {el:document.getElementById('mv2'), x:120, y:88},
+        {el:document.getElementById('mv3'), x:54, y:126},
+      ];
+
+      // precompute random paths for each square
+      sqs.forEach((s, i) => {
+        s.path = [
+          {x:s.x, y:s.y},
+          {x:s.x + (i%2 ? -12 : 14), y: s.y + (i%3 ? 8 : -10)},
+          {x:s.x + (i%2 ? 18 : -20), y: s.y + (i%3 ? -16 : 12)},
+          {x:s.x, y:s.y}
+        ];
+      });
+
+      let start = null;
+      const duration = 3200;
+      function step(ts){
+        if (!start) start = ts;
+        const t = (ts - start) % duration;
+        const normalized = t / duration;
+
+        sqs.forEach((s, idx) => {
+          // compute segment
+          const segLen = s.path.length - 1;
+          const seg = Math.floor(normalized * segLen) % segLen;
+          const localT = (normalized * segLen) - seg;
+          const p0 = s.path[seg];
+          const p1 = s.path[seg+1];
+          const eased = ease(localT);
+          const nx = p0.x + (p1.x - p0.x) * eased;
+          const ny = p0.y + (p1.y - p0.y) * eased;
+          // apply translation (SVG uses x/y attributes)
+          s.el.setAttribute('x', nx.toFixed(2));
+          s.el.setAttribute('y', ny.toFixed(2));
+          // subtle scale pulse
+          const scale = 0.9 + 0.2 * Math.sin((ts/400) + idx);
+          s.el.setAttribute('transform', `scale(${scale})`);
+        });
+
+        // tiny rotate for whole QR for liveliness
+        const q = document.querySelector('.qrcode');
+        const rot = Math.sin(ts/900) * 1.2; // degrees
+        q.style.transform = `rotate(${rot}deg)`;
+
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+
+      // Make the QR draggable horizontally on touch/mouse to "mover" it manually (mobile feel)
+      const qr = document.querySelector('.qr');
+      let dragging = false, startX=0, baseLeft=0;
+      qr.addEventListener('pointerdown', (e)=>{
+        dragging = true;
+        startX = e.clientX || e.touches && e.touches[0].clientX;
+        qr.setPointerCapture(e.pointerId);
+        baseLeft = qr.style.transform || '';
+        qr.style.transition = 'none';
+      });
+      window.addEventListener('pointerup', (e)=>{
+        if(!dragging) return;
+        dragging = false;
+        qr.style.transition = '';
+        // subtle snap back handled by CSS animation
+      });
+      window.addEventListener('pointermove', (e)=>{
+        if(!dragging) return;
+        const cx = e.clientX || (e.touches && e.touches[0].clientX);
+        const dx = cx - startX;
+        // limit movement
+        const max = 30;
+        const tx = Math.max(Math.min(dx, max), -max);
+        qr.style.transform = `translateX(${tx}px)`; // combine with floaty but override (floaty animation still runs transform; acceptable visual)
+      });
+    })();
+  </script>
+</body>
+</html>
